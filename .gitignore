@@ -1,0 +1,29 @@
+# Java
+*.class
+bin/
+target/
+build/
+
+# IDE
+.vscode/
+.idea/
+.settings/
+.project
+.classpath
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Sensitive files
+*.key
+*.pem
+secrets/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

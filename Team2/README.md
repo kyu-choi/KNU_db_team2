@@ -10,6 +10,46 @@ Phase 3의 `Team2` Java 패키지를 복사해 둔 Phase 4 웹 프로젝트 기�
 - `src/main/webapp/css`, `js`, `images`: 공통 정적 리소스
 - `pom.xml`: JDK 17 / Tomcat 10.1 기준 예시 Maven WAR 설정
 
+## 폴더 구조
+
+```text
+Team2/
+├── pom.xml
+├── README.md
+└── src/
+    └── main/
+        ├── java/
+        │   └── Team2/
+        │       ├── Controller/
+        │       │   ├── Account/        # A
+        │       │   ├── Unit/           # A
+        │       │   ├── Resource/       # A
+        │       │   ├── Announcement/   # A
+        │       │   ├── Penalty/        # B
+        │       │   └── Loan/           # B
+        │       ├── DTO/                 # Phase 3 코드
+        │       ├── Exception/           # Phase 3 코드
+        │       ├── Global/              # DatabasePool 등
+        │       ├── Repository/          # Phase 3 코드
+        │       ├── Service/             # Phase 3 코드
+        │       └── Web/                 # 공통 초기화
+        └── webapp/
+            ├── WEB-INF/
+            │   └── views/
+            │       ├── account/         # A
+            │       ├── Unit/            # A
+            │       ├── Resource/        # A
+            │       ├── Announcement/    # A
+            │       ├── Penalty/         # B
+            │       └── Loan/            # B
+            ├── css/
+            ├── js/
+            ├── images/
+            └── index.jsp
+```
+
+`Controller`와 `WEB-INF/views`는 담당 기능별로 나누고, `Service`·`Repository`·`DTO`는 기존 패키지를 함께 사용합니다. 빈 폴더는 작업하면서 파일을 추가하면 됩니다.
+
 ## 실행 준비
 1. `mvn clean package`로 `target/Team2.war`를 만들 수 있는지 확인합니다. Maven 설치와 의존성 다운로드가 필요합니다.
 2. WAR를 Tomcat 10.1에 배포합니다. 현재는 실행 가능한 Servlet/JSP 기능이 없는 **폴더·기존 Java 코드 준비 단계**입니다.

@@ -27,3 +27,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# External Java libraries
+/lib/*.jar

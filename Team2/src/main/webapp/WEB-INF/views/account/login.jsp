@@ -9,6 +9,7 @@
     <h1>로그인</h1>
 
     <%-- 메시지는 Servlet이 정한 문구만 전달한다. --%>
+    <p>${successMessage}</p>
     <p>${errorMessage}</p>
 
     <form method="post" action="${pageContext.request.contextPath}/account/login">
@@ -16,5 +17,7 @@
         <input id="userId" name="userId" type="number" min="1" required autofocus>
         <button type="submit">로그인</button>
     </form>
+
+    <p><a href="${pageContext.request.contextPath}/account/register">회원가입</a></p>
 </body>
 </html>

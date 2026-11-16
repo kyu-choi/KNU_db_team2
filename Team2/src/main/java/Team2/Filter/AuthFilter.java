@@ -41,7 +41,7 @@ public class AuthFilter implements Filter{
 		
 		boolean isLogined = SessionManager.isLogin(request);
 		if(isLogined==false) {
-			response.sendRedirect(request.getContextPath()+"/Error/Auth");
+			response.sendRedirect(request.getContextPath()+"/error/auth");
 			return;
 		}
 		

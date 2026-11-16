@@ -24,12 +24,18 @@ import jakarta.servlet.http.HttpServletResponse;
  * 이미 구 버전 방식의 get 파라메터로 유닛 정보를 받기로 협의되었기 때문에
  * 아래와 같은 형식으로 인자를 지정하였습니다.
  */
-@WebFilter({"/Penalty/*",
-	"/Loan/*",
-	"/Notice/*",
-	"/Unit/*",
-	"/unit/*",
-	"/Resource/*"})
+@WebFilter({
+    "/Penalty/*",
+    "/Loan/*",
+    "/Notice/*",
+    "/Unit/*",
+    "/Resource/*",
+    "/penalty/*",
+    "/loan/*",
+    "/notice/*",
+    "/unit/*",
+    "/resource/*"
+})
 public class AuthFilter implements Filter{
 
 	@Override
@@ -42,7 +48,7 @@ public class AuthFilter implements Filter{
 		
 		boolean isLogined = SessionManager.isLogin(request);
 		if(isLogined==false) {
-			response.sendRedirect(request.getContextPath()+"/Error/Auth");
+			response.sendRedirect(request.getContextPath()+"/error/auth");
 			return;
 		}
 		

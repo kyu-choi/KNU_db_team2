@@ -27,11 +27,11 @@ import jakarta.servlet.http.HttpServletResponse;
  * 
  * 여기에 등록된 페이지(폼)들은 반드시 요청 인자에 unitId 가 포함돼서 들어와야 합니다.
  */
-@WebFilter({"/Penalty/admin/*",
-	"/Loan/admin/*",
-	"/Notice/admin/*",
-	"/Unit/admin/*",
-	"/Resource/admin/*"})
+@WebFilter({"/penalty/admin/*",
+	"/loan/admin/*",
+	"/notice/admin/*",
+	"/unit/admin/*",
+	"/resource/admin/*"})
 public class AdminPermissionFilter implements Filter{
 
 	@Override
@@ -45,7 +45,7 @@ public class AdminPermissionFilter implements Filter{
 		//로그인된 사용자인지 확인합니다.
 		boolean isLogined = SessionManager.isLogin(request);
 		if(isLogined==false) {
-			response.sendRedirect(request.getContextPath()+"/Error/Auth");
+			response.sendRedirect(request.getContextPath()+"/error/auth");
 			return;
 		}
 		
@@ -70,7 +70,7 @@ public class AdminPermissionFilter implements Filter{
 			
 		}
 		if(isUnitId==false) {
-			response.sendRedirect(request.getContextPath()+"/Error/Invalid");
+			response.sendRedirect(request.getContextPath()+"/error/invalid");
 			return;
 		}
 		
@@ -103,7 +103,7 @@ public class AdminPermissionFilter implements Filter{
 		if(isPermission)
 			arg2.doFilter(arg0, arg1);
 		else
-			response.sendRedirect(request.getContextPath()+ "/Error/Permission");
+			response.sendRedirect(request.getContextPath()+ "/error/permission");
 		
 	}
 

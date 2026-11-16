@@ -28,6 +28,7 @@ import jakarta.servlet.http.HttpServletResponse;
 	"/Loan/*",
 	"/Notice/*",
 	"/Unit/*",
+	"/unit/*",
 	"/Resource/*"})
 public class AuthFilter implements Filter{
 

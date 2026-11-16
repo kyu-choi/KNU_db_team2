@@ -10,10 +10,9 @@ import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * 
- * 페널티 화면을 사용자에게 제공하기 위한 내부 컨트롤러입니다.
- * Parent 경로 : /penalty
+ * 잘못된 접근 오류를 반환하는 컨트롤러입니다.
  */
-@WebServlet("/Error/Invalid")
+@WebServlet("/error/invalid")
 public class InvalidRequestServlet extends HttpServlet {
 
 	@Override

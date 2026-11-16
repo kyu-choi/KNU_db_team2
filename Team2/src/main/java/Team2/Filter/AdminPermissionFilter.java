@@ -26,11 +26,11 @@ import jakarta.servlet.http.HttpServletResponse;
  * 
  * 여기에 등록된 페이지(폼)들은 반드시 요청 인자에 unitId 가 포함돼서 들어와야 합니다.
  */
-@WebFilter({"/Penalty/admin/*",
-	"/Loan/admin/*",
-	"/Notice/admin/*",
-	"/Unit/admin/*",
-	"/Resource/admin/*"})
+@WebFilter({"/penalty/admin/*",
+	"/loan/admin/*",
+	"/notice/admin/*",
+	"/unit/admin/*",
+	"/resource/admin/*"})
 public class AdminPermissionFilter implements Filter{
 
 	@Override

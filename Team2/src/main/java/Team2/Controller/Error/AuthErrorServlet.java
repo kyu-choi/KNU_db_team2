@@ -10,10 +10,10 @@ import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * 
- * 페널티 화면을 사용자에게 제공하기 위한 내부 컨트롤러입니다.
- * Parent 경로 : /penalty
+ * 오류 화면을 출력하는 컨트롤러입니다.
+ *
  */
-@WebServlet("/Error/Auth")
+@WebServlet("/error/auth")
 public class AuthErrorServlet extends HttpServlet {
 
 	@Override

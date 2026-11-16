@@ -3,6 +3,7 @@ package Team2.Service;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Optional;
 
 import Team2.DTO.DUnitDTO;
 import Team2.Global.DatabasePool;
@@ -133,6 +134,23 @@ public class UnitService extends ServiceBase {
 		try {
 			conn = this.getConnection();
 			return listUnits(conn,userId);
+		} finally {
+			this.freeConnection(conn);
+		}
+	}
+
+	/**
+	 * Unit_id로 관리 유닛의 기본 정보를 조회한다.
+	 */
+	public Optional<DUnitDTO> findUnitById(long unitId) throws Exception {
+		if (unitId <= 0) {
+			throw new IllegalArgumentException("unitId는 1 이상이어야 합니다.");
+		}
+
+		Connection conn = null;
+		try {
+			conn = this.getConnection();
+			return unitRepository.findUnitById(conn, unitId);
 		} finally {
 			this.freeConnection(conn);
 		}

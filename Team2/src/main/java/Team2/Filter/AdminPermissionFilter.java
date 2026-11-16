@@ -8,6 +8,7 @@ import Team2.Web.WebAppContainer;
 import Team2.Web.SessionManager;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;

@@ -24,7 +24,7 @@ public final class LoginServlet extends HttpServlet {
             throws ServletException, IOException {
         HttpSession session = request.getSession(false);
         if (session != null && session.getAttribute("userId") instanceof Long) {
-            response.sendRedirect(request.getContextPath() + "/");
+            response.sendRedirect(request.getContextPath() + "/unit/list");
             return;
         }
 
@@ -66,7 +66,7 @@ public final class LoginServlet extends HttpServlet {
 
             HttpSession session = request.getSession(true);
             session.setAttribute("userId", Long.valueOf(user.get().getUserId()));
-            response.sendRedirect(request.getContextPath() + "/");
+            response.sendRedirect(request.getContextPath() + "/unit/list");
         } catch (IllegalStateException exception) {
             forwardWithError(request, response, exception.getMessage());
         } catch (Exception exception) {

@@ -1,0 +1,50 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="Team2.DTO.DUnitDTO" %>
+<%!
+    private String escapeHtml(Object value) {
+        if (value == null) {
+            return "";
+        }
+        return value.toString()
+                .replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&#39;");
+    }
+%>
+<%
+    DUnitDTO unit = (DUnitDTO) request.getAttribute("unit");
+    boolean isMember = Boolean.TRUE.equals(request.getAttribute("isMember"));
+    boolean isAdmin = Boolean.TRUE.equals(request.getAttribute("isAdmin"));
+%>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>Unit 상세 - Team2</title>
+</head>
+<body>
+    <h1><%= escapeHtml(unit.getName()) %></h1>
+    <p><%= escapeHtml(unit.getDescription()) %></p>
+    <dl>
+        <dt>Unit ID</dt>
+        <dd><%= unit.getUnitID() %></dd>
+        <dt>상태</dt>
+        <dd><%= escapeHtml(unit.getUnitStatus()) %></dd>
+        <dt>생성 시각</dt>
+        <dd><%= escapeHtml(unit.getCreatedAt()) %></dd>
+        <dt>생성자 사용자 ID</dt>
+        <dd><%= unit.getCreatorUserId() %></dd>
+    </dl>
+
+    <% if (isMember) { %>
+        <p>이 Unit에 참여 중입니다.<%= isAdmin ? " 관리자 권한이 있습니다." : "" %></p>
+        <p>Unit 내부 기능은 이후 화면에서 제공될 예정입니다.</p>
+    <% } else { %>
+        <p>이 Unit에 참여하지 않았습니다. 기본 정보만 조회할 수 있습니다.</p>
+    <% } %>
+
+    <p><a href="<%= request.getContextPath() %>/unit/list">목록으로 돌아가기</a></p>
+</body>
+</html>

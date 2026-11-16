@@ -28,6 +28,14 @@ public final class LoginServlet extends HttpServlet {
             return;
         }
 
+        Object registeredUserId = session == null ? null : session.getAttribute("registeredUserId");
+        if (registeredUserId instanceof Long) {
+            request.setAttribute(
+                    "successMessage",
+                    "회원가입이 완료되었습니다. 사용자 ID는 " + registeredUserId + "입니다.");
+            session.removeAttribute("registeredUserId");
+        }
+
         request.getRequestDispatcher(LOGIN_VIEW).forward(request, response);
     }
 

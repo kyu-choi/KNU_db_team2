@@ -1,4 +1,4 @@
-package Team2.Global;
+package Team2.Web;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;

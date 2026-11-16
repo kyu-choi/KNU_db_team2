@@ -44,7 +44,7 @@ public class AdminPermissionFilter implements Filter{
 		//로그인된 사용자인지 확인합니다.
 		boolean isLogined = SessionManager.isLogin(request);
 		if(isLogined==false) {
-			response.sendRedirect(request.getContextPath()+"/Error/Auth");
+			response.sendRedirect(request.getContextPath()+"/error/auth");
 			return;
 		}
 		
@@ -69,7 +69,7 @@ public class AdminPermissionFilter implements Filter{
 			
 		}
 		if(isUnitId==false) {
-			response.sendRedirect(request.getContextPath()+"/Error/Invalid");
+			response.sendRedirect(request.getContextPath()+"/error/invalid");
 			return;
 		}
 		
@@ -102,7 +102,7 @@ public class AdminPermissionFilter implements Filter{
 		if(isPermission)
 			arg2.doFilter(arg0, arg1);
 		else
-			response.sendRedirect(request.getContextPath()+ "/Error/Permission");
+			response.sendRedirect(request.getContextPath()+ "/error/permission");
 		
 	}
 

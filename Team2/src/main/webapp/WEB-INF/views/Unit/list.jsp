@@ -25,6 +25,7 @@
     <form method="post" action="<%= request.getContextPath() %>/account/logout">
         <button type="submit">로그아웃</button>
     </form>
+    <p><a href="<%= request.getContextPath() %>/unit/create">새 Unit 생성</a></p>
 
     <%
         List<DUnitDTO> units = (List<DUnitDTO>) request.getAttribute("units");
@@ -43,6 +44,7 @@
             </h2>
             <p><%= escapeHtml(unit.getDescription()) %></p>
             <p>상태: <%= escapeHtml(unit.getUnitStatus()) %></p>
+            <p>공개 여부: <%= unit.getInviteCode() == null ? "공개" : "비공개" %></p>
         </section>
     <%
             }

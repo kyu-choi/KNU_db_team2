@@ -30,7 +30,7 @@ public final class UnitDetailServlet extends HttpServlet {
 
         Long userId = SessionManager.getUserId(request);
         if (userId == null) {
-            response.sendRedirect(request.getContextPath() + "/Error/Auth");
+            response.sendRedirect(request.getContextPath() + "/error/auth");
             return;
         }
 
@@ -82,6 +82,6 @@ public final class UnitDetailServlet extends HttpServlet {
 
     private void redirectToInvalidRequest(
             HttpServletRequest request, HttpServletResponse response) throws IOException {
-        response.sendRedirect(request.getContextPath() + "/Error/Invalid");
+        response.sendRedirect(request.getContextPath() + "/error/invalid");
     }
 }

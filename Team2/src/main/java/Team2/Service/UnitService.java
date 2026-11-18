@@ -21,64 +21,72 @@ public class UnitService extends ServiceBase {
 		this.membershipRepository = membershipRepository;
 	}
 
-	/***
-	 * 새 유닛을 생성합니다.
-	 * 
-	 * @param userID
-	 * @param unitName
-	 * @param description
-	 * @param inviteCode  초대 코드가 null이면 랜덤 난수로 생성합니다.
-	 * @throws Exception
+	/**
+	 * Unit과 생성자의 ADMIN 멤버십을 하나의 트랜잭션으로 생성하고 Unit_id를 반환한다.
+	 * 공개 Unit은 inviteCode를 NULL로 저장하며, 비공개 Unit은 초대코드가 반드시 필요하다.
 	 */
-	private String createUnit(Connection conn, long userID, String unitName, String description, String inviteCode)
-			throws Exception {
-
-		if (inviteCode == null)
-			inviteCode = "" + String.format("%06d", (int) (Math.random() * 1000000));
-
-		if (description == null)
-			description = "일반 생성된 관리 유닛 입니다.";
-
-		if (unitName == null)
-			unitName = "Untitled";
-
-		// TODO
-		// 존재하는 유저 계정인지 가져오기
-		// if
-
-		try {
-			long index = unitRepository.createUnit(conn, userID, unitName, description, inviteCode);
-			
-			// TODO 멤버십으로 등록하기
-			long membershipId = membershipRepository.insertMembership(conn, userID, index,"ADMIN");
-			if(membershipId<0) {
-				throw new Exception("System Internal Error : 사용자 가입에 실패 했습니다.");
-			}
-
-			return "Unit " + index + " - Code : " + inviteCode;
-		} catch (Exception e) {
-			// TODO Auto-generated catch block
-			throw new Exception("System Internal Error : " + e.getMessage());
+	public long createUnitAndReturnId(long userId, String unitName, String description,
+			boolean privateUnit, String inviteCode) throws Exception {
+		if (userId <= 0) {
+			throw new IllegalArgumentException("userId는 1 이상이어야 합니다.");
 		}
 
-	}
+		String normalizedName = normalizeRequiredText(unitName, "Unit 이름");
+		String normalizedDescription = normalizeDescription(description);
+		String normalizedInviteCode = normalizeInviteCode(privateUnit, inviteCode);
 
-	public String createUnit(long userID, String unitName, String description, String inviteCode) throws Exception {
-		// TODO
 		Connection conn = null;
 		try {
 			conn = this.getConnection();
-			String result= createUnit(conn, userID, unitName, description, inviteCode);
-
+			long unitId = unitRepository.createUnit(
+					conn, userId, normalizedName, normalizedDescription, normalizedInviteCode);
+			long membershipId = membershipRepository.insertMembership(conn, userId, unitId, "ADMIN");
+			if (membershipId <= 0) {
+				throw new IllegalStateException("생성자 ADMIN 멤버십 생성에 실패했습니다.");
+			}
 
 			this.commit(conn);
-			return result;
-		}catch(Exception e) {
-			this.rollback(conn);
-			throw e;
+			return unitId;
+		} catch (Exception exception) {
+			if (conn != null) {
+				this.rollback(conn);
+			}
+			throw exception;
 		} finally {
 			this.freeConnection(conn);
 		}
+	}
+
+	/**
+	 * 기존 CUI 호출과의 호환성을 유지한다. 비어 있는 초대코드는 공개 Unit으로 처리한다.
+	 */
+	public String createUnit(long userId, String unitName, String description, String inviteCode) throws Exception {
+		boolean privateUnit = inviteCode != null && !inviteCode.isBlank();
+		long unitId = createUnitAndReturnId(userId, unitName, description, privateUnit, inviteCode);
+		return privateUnit
+				? "Unit " + unitId + " - Code : " + inviteCode.trim()
+				: "Unit " + unitId + " - Public";
+	}
+
+	private String normalizeRequiredText(String value, String fieldName) {
+		if (value == null || value.isBlank()) {
+			throw new IllegalArgumentException(fieldName + "은 비어 있을 수 없습니다.");
+		}
+		return value.trim();
+	}
+
+	private String normalizeDescription(String description) {
+		if (description == null || description.isBlank()) {
+			return "일반 생성된 관리 유닛 입니다.";
+		}
+		return description.trim();
+	}
+
+	private String normalizeInviteCode(boolean privateUnit, String inviteCode) {
+		if (!privateUnit) {
+			return null;
+		}
+		return normalizeRequiredText(inviteCode, "비공개 Unit의 초대코드");
 	}
 
 	/***

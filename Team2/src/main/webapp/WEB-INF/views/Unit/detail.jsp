@@ -32,6 +32,8 @@
         <dd><%= unit.getUnitID() %></dd>
         <dt>상태</dt>
         <dd><%= escapeHtml(unit.getUnitStatus()) %></dd>
+        <dt>공개 여부</dt>
+        <dd><%= unit.getInviteCode() == null ? "공개" : "비공개" %></dd>
         <dt>생성 시각</dt>
         <dd><%= escapeHtml(unit.getCreatedAt()) %></dd>
         <dt>생성자 사용자 ID</dt>

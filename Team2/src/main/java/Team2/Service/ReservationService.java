@@ -218,6 +218,23 @@ public class ReservationService extends ServiceBase {
 
 	}
 	
+
+	private Optional<DReservationDTO> getReservationByReservationId(Connection conn, long reservationId) throws SQLException{
+		//TODO 요청자가 그룹 소속 되어있는지 확인 필요...
+		
+		return this.reservationRepository.findReservationById(conn, reservationId);
+	}
+
+	public Optional<DReservationDTO> getReservationByReservationId(long reservationId) throws Exception{
+		Connection conn = null;
+		try {
+			conn = this.getConnection();
+			return getReservationByReservationId(conn, reservationId);
+		} finally {
+			this.freeConnection(conn);
+		}
+	}
+	
 	private void validateTransactionalConnection(Connection conn) throws SQLException {
 		Objects.requireNonNull(conn, "conn은 null일 수 없습니다.");
 		if (conn.getAutoCommit()) {

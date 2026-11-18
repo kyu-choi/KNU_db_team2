@@ -165,6 +165,62 @@ public class LoanService extends ServiceBase {
 
 	}
 	
+	
+
+	public Optional<DLoanDTO> getLoanByReservation(Connection conn, long reservationId) throws SQLException{
+		
+		Optional<DLoanDTO> loan = loanRepository.findLoanByReservationId(conn, reservationId);
+		
+		 if(loan.isEmpty())
+			 throw new IllegalStateException("Loan이 존재하지 않습니다.");
+		
+		return loan;
+		
+	}
+	public Optional<DLoanDTO> getLoanByReservation(long reservationId) throws Exception{
+		Connection conn = null;
+		try {
+			conn = this.getConnection();
+			Optional<DLoanDTO> result = getLoanByReservation(conn, reservationId);
+			return result;
+			
+			
+		}catch(Exception e) {
+			this.rollback(conn);
+			throw e;
+		} finally {
+			this.freeConnection(conn);
+		}
+		
+	}
+
+	public Optional<DLoanDTO> getLoanByLoanId(Connection conn, long loanId) throws SQLException{
+		
+		Optional<DLoanDTO> loan = loanRepository.findLoanById(conn, loanId);
+		
+		 if(loan.isEmpty())
+			 throw new IllegalStateException("Loan이 존재하지 않습니다.");
+		
+		return loan;
+		
+	}
+	public Optional<DLoanDTO> getLoanByLoanId(long loanId) throws Exception{
+		Connection conn = null;
+		try {
+			conn = this.getConnection();
+			Optional<DLoanDTO> result = getLoanByLoanId(conn, loanId);
+			return result;
+			
+			
+		}catch(Exception e) {
+			this.rollback(conn);
+			throw e;
+		} finally {
+			this.freeConnection(conn);
+		}
+		
+	}
+	
 	private List<DLoanDTO> listLoanByUserId(Connection conn, long userId, long unitId) throws SQLException{
 
 		 Optional<DMembershipDTO> membership = membershipRepository.getMembershipByUserIdAndUnitId(conn, userId, unitId);	

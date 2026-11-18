@@ -23,17 +23,7 @@ public class ReturnPhotoService extends ServiceBase {
 		this.returnPhotoRepository = returnPhotoRepository;
 	}
 
-	/***
-	 * 대상 사용자에게 벌점을 부여합니다.
-	 * 
-	 * @param pointDelta
-	 * @param reason
-	 * @param penalizedMembershipId 벌점 부여 대상
-	 * @param processorMembershipId 이 작업을 수행하는 Actor의 멤버
-	 * @param loanId                관련된 대여 정보 (null 가능)
-	 * @return
-	 * @throws Exception
-	 */
+
 	private long addReturnPhoto(Connection conn, long loanId, String filePath) throws Exception {
 
 		try {

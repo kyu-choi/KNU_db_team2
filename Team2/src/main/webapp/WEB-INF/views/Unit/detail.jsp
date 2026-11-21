@@ -17,6 +17,7 @@
     DUnitDTO unit = (DUnitDTO) request.getAttribute("unit");
     boolean isMember = Boolean.TRUE.equals(request.getAttribute("isMember"));
     boolean isAdmin = Boolean.TRUE.equals(request.getAttribute("isAdmin"));
+    String errorMessage = (String) request.getAttribute("errorMessage");
 %>
 <!DOCTYPE html>
 <html lang="ko">
@@ -40,11 +41,27 @@
         <dd><%= unit.getCreatorUserId() %></dd>
     </dl>
 
+    <% if (errorMessage != null) { %>
+        <p><%= escapeHtml(errorMessage) %></p>
+    <% } %>
+
     <% if (isMember) { %>
         <p>이 Unit에 참여 중입니다.<%= isAdmin ? " 관리자 권한이 있습니다." : "" %></p>
         <p>Unit 내부 기능은 이후 화면에서 제공될 예정입니다.</p>
+    <% } else if (!"ACTIVE".equals(unit.getUnitStatus())) { %>
+        <p>현재 상태에서는 이 Unit에 참여할 수 없습니다.</p>
     <% } else { %>
         <p>이 Unit에 참여하지 않았습니다. 기본 정보만 조회할 수 있습니다.</p>
+        <form method="post" action="<%= request.getContextPath() %>/unit/join">
+            <input type="hidden" name="unitId" value="<%= unit.getUnitID() %>">
+            <% if (unit.getInviteCode() != null) { %>
+                <p>
+                    <label for="inviteCode">초대코드</label>
+                    <input type="text" id="inviteCode" name="inviteCode" required>
+                </p>
+            <% } %>
+            <button type="submit">Unit 참여</button>
+        </form>
     <% } %>
 
     <p><a href="<%= request.getContextPath() %>/unit/list">목록으로 돌아가기</a></p>

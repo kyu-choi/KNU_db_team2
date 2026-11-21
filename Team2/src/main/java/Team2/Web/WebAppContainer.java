@@ -7,6 +7,7 @@ import Team2.Repository.NoticeRepository;
 import Team2.Repository.PenaltyRepository;
 import Team2.Repository.ReservationRepository;
 import Team2.Repository.ResourceRepository;
+import Team2.Repository.ReturnPhotoRepository;
 import Team2.Repository.RestrictionRepository;
 import Team2.Repository.UnitRepository;
 import Team2.Repository.UserRepository;
@@ -16,6 +17,7 @@ import Team2.Service.NoticeService;
 import Team2.Service.PenaltyService;
 import Team2.Service.ReservationService;
 import Team2.Service.ResourceService;
+import Team2.Service.ReturnPhotoService;
 import Team2.Service.RestrictionService;
 import Team2.Service.UnitService;
 import Team2.Service.UserService;
@@ -38,6 +40,8 @@ public final class WebAppContainer {
     private final LoanService loanService;
     private final UserService userService;
     private final ReservationService reservationService;
+    private final ReturnPhotoRepository returnPhotoRepository;
+    private final ReturnPhotoService returnPhotoService;
 
     private WebAppContainer(
             DatabasePool databasePool,
@@ -49,7 +53,9 @@ public final class WebAppContainer {
             ResourceService resourceService,
             LoanService loanService,
             UserService userService,
-            ReservationService reservationService) {
+            ReservationService reservationService,
+            ReturnPhotoRepository returnPhotoRepository,
+            ReturnPhotoService returnPhotoService) {
         this.databasePool = databasePool;
         this.membershipService = membershipService;
         this.unitService = unitService;
@@ -60,6 +66,8 @@ public final class WebAppContainer {
         this.loanService = loanService;
         this.userService = userService;
         this.reservationService = reservationService;
+        this.returnPhotoRepository = returnPhotoRepository;
+        this.returnPhotoService = returnPhotoService;
     }
 
     public static WebAppContainer initialize(String databaseUrl, String databaseUser, String databasePassword) {
@@ -80,6 +88,7 @@ public final class WebAppContainer {
             LoanRepository loanRepository = new LoanRepository();
             ReservationRepository reservationRepository = new ReservationRepository();
             UserRepository userRepository = new UserRepository();
+            ReturnPhotoRepository returnPhotoRepository = new ReturnPhotoRepository();
 
             MembershipService membershipService = new MembershipService(
                     databasePool, userRepository, unitRepository, membershipRepository);
@@ -103,6 +112,8 @@ public final class WebAppContainer {
                     reservationRepository,
                     restrictionRepository,
                     loanRepository);
+            ReturnPhotoService returnPhotoService = new ReturnPhotoService(
+                    databasePool, returnPhotoRepository);
 
             return new WebAppContainer(
                     databasePool,
@@ -114,7 +125,9 @@ public final class WebAppContainer {
                     resourceService,
                     loanService,
                     userService,
-                    reservationService);
+                    reservationService,
+                    returnPhotoRepository,
+                    returnPhotoService);
         } catch (RuntimeException | Error exception) {
             databasePool.closeAll();
             throw exception;
@@ -159,5 +172,13 @@ public final class WebAppContainer {
 
     public ReservationService getReservationService() {
         return reservationService;
+    }
+
+    public ReturnPhotoRepository getReturnPhotoRepository() {
+        return returnPhotoRepository;
+    }
+
+    public ReturnPhotoService getReturnPhotoService() {
+        return returnPhotoService;
     }
 }

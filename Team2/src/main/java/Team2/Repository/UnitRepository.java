@@ -155,6 +155,8 @@ public class UnitRepository extends RepositoryBase {
 //	
 
 	private static final String FIND_UNIT_BY_ID_SQL = "SELECT Unit_id, Name, Description, Created_at, Unit_status,  Invite_code, Creator_user_id FROM MANAGEMENT_UNIT WHERE Unit_id = ?";
+	private static final String LOCK_ACTIVE_UNIT_BY_ID_SQL =
+			"SELECT Unit_id FROM MANAGEMENT_UNIT WHERE Unit_id = ? AND Unit_status = 'ACTIVE' FOR UPDATE";
 
 	/***
 	 * 단일 유닛을 하나 가져옵니다.
@@ -174,6 +176,18 @@ public class UnitRepository extends RepositoryBase {
 				}
 
 				return Optional.of(mapUnitDTO(resultSet));
+			}
+		}
+	}
+
+	/**
+	 * Unit 단위의 관리자 변경을 직렬화하기 위해 ACTIVE Unit 행을 잠근다.
+	 */
+	public boolean lockActiveUnitById(Connection conn, long unitId) throws SQLException {
+		try (PreparedStatement statement = conn.prepareStatement(LOCK_ACTIVE_UNIT_BY_ID_SQL)) {
+			statement.setLong(1, unitId);
+			try (ResultSet resultSet = statement.executeQuery()) {
+				return resultSet.next();
 			}
 		}
 	}

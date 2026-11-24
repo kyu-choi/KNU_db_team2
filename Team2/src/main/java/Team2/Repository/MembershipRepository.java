@@ -27,6 +27,15 @@ public class MembershipRepository extends RepositoryBase {
 	private static final String FIND_BY_USER_AND_UNIT_SQL = "SELECT " + MEMBERSHIP_COLUMNS + "FROM MEMBERSHIP "
 			+ "WHERE User_id = ? AND Management_unit_id = ?";
 
+	private static final String FIND_ACTIVE_BY_USER_AND_UNIT_FOR_UPDATE_SQL =
+			"SELECT M.Membership_id, M.Joined_at, M.Member_role, M.Member_status, "
+			+ "M.User_id, M.Management_unit_id FROM MEMBERSHIP M "
+			+ "JOIN KNU_USER U ON U.User_id = M.User_id "
+			+ "JOIN MANAGEMENT_UNIT MU ON MU.Unit_id = M.Management_unit_id "
+			+ "WHERE M.User_id = ? AND M.Management_unit_id = ? "
+			+ "AND M.Member_status = 'ACTIVE' AND U.User_status = 'ACTIVE' "
+			+ "AND MU.Unit_status = 'ACTIVE' FOR UPDATE OF M.Member_status";
+
 	private static final String FIND_BY_ID_SQL = "SELECT " + MEMBERSHIP_COLUMNS
 			+ "FROM MEMBERSHIP WHERE Membership_id = ?";
 
@@ -43,6 +52,28 @@ public class MembershipRepository extends RepositoryBase {
 	private static final String REACTIVATE_MEMBERSHIP_SQL = "UPDATE MEMBERSHIP "
 			+ "SET Member_status = 'ACTIVE', Member_role = 'MEMBER' " + "WHERE Membership_id = ? "
 			+ "AND Member_status = 'WITHDRAWN'";
+
+	private static final String WITHDRAW_MEMBERSHIP_SQL = "UPDATE MEMBERSHIP "
+			+ "SET Member_status = 'WITHDRAWN' WHERE Membership_id = ? AND Member_status = 'ACTIVE'";
+
+	private static final String LIST_ACTIVE_BY_UNIT_SQL =
+			"SELECT M.Membership_id, M.Joined_at, M.Member_role, M.Member_status, "
+			+ "M.User_id, M.Management_unit_id FROM MEMBERSHIP M "
+			+ "JOIN KNU_USER U ON U.User_id = M.User_id "
+			+ "JOIN MANAGEMENT_UNIT MU ON MU.Unit_id = M.Management_unit_id "
+			+ "WHERE M.Management_unit_id = ? AND M.Member_status = 'ACTIVE' "
+			+ "AND U.User_status = 'ACTIVE' AND MU.Unit_status = 'ACTIVE' "
+			+ "ORDER BY M.Membership_id";
+
+	private static final String LOCK_ACTIVE_ADMINS_BY_UNIT_SQL =
+			"SELECT M.Membership_id, M.Joined_at, M.Member_role, M.Member_status, "
+			+ "M.User_id, M.Management_unit_id FROM MEMBERSHIP M "
+			+ "JOIN KNU_USER U ON U.User_id = M.User_id "
+			+ "JOIN MANAGEMENT_UNIT MU ON MU.Unit_id = M.Management_unit_id "
+			+ "WHERE M.Management_unit_id = ? AND M.Member_status = 'ACTIVE' "
+			+ "AND M.Member_role = 'ADMIN' AND U.User_status = 'ACTIVE' "
+			+ "AND MU.Unit_status = 'ACTIVE' ORDER BY M.Membership_id "
+			+ "FOR UPDATE OF M.Member_status";
 
 	private static final String EXISTS_ACTIVE_ACCESS_SQL = "SELECT 1 " + "FROM MEMBERSHIP M "
 			+ "JOIN KNU_USER U ON U.User_id = M.User_id " + "JOIN MANAGEMENT_UNIT MU "
@@ -71,7 +102,20 @@ public class MembershipRepository extends RepositoryBase {
 	 * 상태와 관계없이 사용자와 유닛 조합의 기존 멤버십을 조회한다.
 	 */
 	public Optional<DMembershipDTO> findByUserAndUnit(Connection conn, long userId, long unitId) throws SQLException {
-		try (PreparedStatement statement = conn.prepareStatement(FIND_BY_USER_AND_UNIT_SQL)) {
+		return findByUserAndUnit(conn, userId, unitId, FIND_BY_USER_AND_UNIT_SQL);
+	}
+
+	/**
+	 * 사용자와 Unit이 모두 ACTIVE인 멤버십 행을 상태 변경 전에 잠근다.
+	 */
+	public Optional<DMembershipDTO> findActiveByUserAndUnitForUpdate(
+			Connection conn, long userId, long unitId) throws SQLException {
+		return findByUserAndUnit(conn, userId, unitId, FIND_ACTIVE_BY_USER_AND_UNIT_FOR_UPDATE_SQL);
+	}
+
+	private Optional<DMembershipDTO> findByUserAndUnit(
+			Connection conn, long userId, long unitId, String sql) throws SQLException {
+		try (PreparedStatement statement = conn.prepareStatement(sql)) {
 			statement.setLong(1, userId);
 			statement.setLong(2, unitId);
 
@@ -144,6 +188,48 @@ public class MembershipRepository extends RepositoryBase {
 			statement.setLong(1, membershipId);
 			return statement.executeUpdate();
 		}
+	}
+
+	/**
+	 * ACTIVE 멤버십을 삭제하지 않고 WITHDRAWN 상태로 변경한다.
+	 */
+	public int withdrawMembership(Connection conn, long membershipId) throws SQLException {
+		try (PreparedStatement statement = conn.prepareStatement(WITHDRAW_MEMBERSHIP_SQL)) {
+			statement.setLong(1, membershipId);
+			return statement.executeUpdate();
+		}
+	}
+
+	/**
+	 * Unit의 ACTIVE 멤버십만 조회한다.
+	 */
+	public List<DMembershipDTO> listActiveMembershipsByUnitId(Connection conn, long unitId) throws SQLException {
+		List<DMembershipDTO> memberships = new LinkedList<>();
+		try (PreparedStatement statement = conn.prepareStatement(LIST_ACTIVE_BY_UNIT_SQL)) {
+			statement.setLong(1, unitId);
+			try (ResultSet resultSet = statement.executeQuery()) {
+				while (resultSet.next()) {
+					memberships.add(mapMembershipDTO(resultSet));
+				}
+			}
+		}
+		return memberships;
+	}
+
+	/**
+	 * 마지막 ADMIN 검사와 상태 변경을 직렬화하기 위해 ACTIVE ADMIN 행 전체를 잠근다.
+	 */
+	public List<DMembershipDTO> lockActiveAdminsByUnitId(Connection conn, long unitId) throws SQLException {
+		List<DMembershipDTO> admins = new LinkedList<>();
+		try (PreparedStatement statement = conn.prepareStatement(LOCK_ACTIVE_ADMINS_BY_UNIT_SQL)) {
+			statement.setLong(1, unitId);
+			try (ResultSet resultSet = statement.executeQuery()) {
+				while (resultSet.next()) {
+					admins.add(mapMembershipDTO(resultSet));
+				}
+			}
+		}
+		return admins;
 	}
 
 	private Optional<DMembershipDTO> findById(Connection conn, long membershipId, String sql) throws SQLException {

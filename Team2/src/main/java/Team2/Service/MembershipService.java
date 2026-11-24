@@ -324,6 +324,127 @@ public class MembershipService extends ServiceBase {
 
 	}
 
+	/**
+	 * 해당 Unit의 ACTIVE 회원만 조회한다. 요청자도 같은 Unit의 ACTIVE 회원이어야 한다.
+	 */
+	public List<DMembershipDTO> listActiveMembershipsByUnitId(long requesterUserId, long unitId) throws Exception {
+		validateIds(requesterUserId, unitId);
+
+		Connection conn = null;
+		try {
+			conn = this.getConnection();
+			if (!membershipRepository.existsActiveMembership(conn, requesterUserId, unitId)) {
+				throw new SecurityException("Unit 회원만 회원 목록을 조회할 수 있습니다.");
+			}
+			return membershipRepository.listActiveMembershipsByUnitId(conn, unitId);
+		} finally {
+			this.freeConnection(conn);
+		}
+	}
+
+	/**
+	 * 본인의 ACTIVE 멤버십을 WITHDRAWN으로 변경한다. ADMIN은 다른 ACTIVE ADMIN이 있을 때만 탈퇴할 수 있다.
+	 */
+	public void leaveUnit(long userId, long unitId) throws Exception {
+		validateIds(userId, unitId);
+
+		Connection conn = null;
+		try {
+			conn = this.getConnection();
+			DMembershipDTO current = membershipRepository.findByUserAndUnit(conn, userId, unitId)
+					.orElseThrow(() -> new IllegalStateException("해당 Unit의 회원이 아닙니다."));
+			if (!ACTIVE.equals(current.getMemberStatus())) {
+				throw new IllegalStateException("ACTIVE 회원만 탈퇴할 수 있습니다.");
+			}
+
+			DMembershipDTO lockedMembership;
+			if ("ADMIN".equals(current.getMemberRole())) {
+				if (!unitRepository.lockActiveUnitById(conn, unitId)) {
+					throw new IllegalStateException("ACTIVE 상태의 Unit에서만 탈퇴할 수 있습니다.");
+				}
+				List<DMembershipDTO> activeAdmins = membershipRepository.lockActiveAdminsByUnitId(conn, unitId);
+				lockedMembership = findMembershipByUserId(activeAdmins, userId)
+						.orElseThrow(() -> new IllegalStateException("ACTIVE ADMIN 권한을 확인할 수 없습니다."));
+				if (activeAdmins.size() <= 1) {
+					throw new IllegalStateException("마지막 ACTIVE ADMIN은 탈퇴할 수 없습니다.");
+				}
+			} else if ("MEMBER".equals(current.getMemberRole())) {
+				lockedMembership = membershipRepository.findActiveByUserAndUnitForUpdate(conn, userId, unitId)
+						.orElseThrow(() -> new IllegalStateException("ACTIVE 회원만 탈퇴할 수 있습니다."));
+			} else {
+				throw new IllegalStateException("처리할 수 없는 회원 역할입니다.");
+			}
+
+			int affectedRows = membershipRepository.withdrawMembership(conn, lockedMembership.getMembershipId());
+			if (affectedRows != 1) {
+				throw new IllegalStateException("멤버십 상태가 변경되어 탈퇴하지 못했습니다.");
+			}
+			this.commit(conn);
+		} catch (Exception exception) {
+			if (conn != null) {
+				this.rollback(conn);
+			}
+			throw exception;
+		} finally {
+			this.freeConnection(conn);
+		}
+	}
+
+	/**
+	 * 같은 Unit의 ACTIVE ADMIN이 일반 ACTIVE MEMBER를 강퇴한다. ADMIN 및 자기 자신은 강퇴할 수 없다.
+	 */
+	public void kickMember(long actorUserId, long unitId, long targetUserId) throws Exception {
+		validateIds(actorUserId, unitId);
+		if (targetUserId <= 0) {
+			throw new IllegalArgumentException("targetUserId는 1 이상이어야 합니다.");
+		}
+		if (actorUserId == targetUserId) {
+			throw new IllegalStateException("자기 자신을 강퇴할 수 없습니다. 본인 탈퇴 기능을 사용하세요.");
+		}
+
+		Connection conn = null;
+		try {
+			conn = this.getConnection();
+			if (!unitRepository.lockActiveUnitById(conn, unitId)) {
+				throw new IllegalStateException("ACTIVE 상태의 Unit에서만 강퇴할 수 있습니다.");
+			}
+			List<DMembershipDTO> activeAdmins = membershipRepository.lockActiveAdminsByUnitId(conn, unitId);
+			if (findMembershipByUserId(activeAdmins, actorUserId).isEmpty()) {
+				throw new SecurityException("해당 Unit의 ACTIVE ADMIN만 강퇴할 수 있습니다.");
+			}
+			if (findMembershipByUserId(activeAdmins, targetUserId).isPresent()) {
+				throw new IllegalStateException("ADMIN은 강퇴할 수 없습니다.");
+			}
+
+			DMembershipDTO target = membershipRepository
+					.findActiveByUserAndUnitForUpdate(conn, targetUserId, unitId)
+					.orElseThrow(() -> new IllegalStateException("대상은 해당 Unit의 ACTIVE 회원이 아닙니다."));
+			if (!"MEMBER".equals(target.getMemberRole())) {
+				throw new IllegalStateException("일반 MEMBER만 강퇴할 수 있습니다.");
+			}
+
+			int affectedRows = membershipRepository.withdrawMembership(conn, target.getMembershipId());
+			if (affectedRows != 1) {
+				throw new IllegalStateException("멤버십 상태가 변경되어 강퇴하지 못했습니다.");
+			}
+			this.commit(conn);
+		} catch (Exception exception) {
+			if (conn != null) {
+				this.rollback(conn);
+			}
+			throw exception;
+		} finally {
+			this.freeConnection(conn);
+		}
+	}
+
+	private Optional<DMembershipDTO> findMembershipByUserId(
+			List<DMembershipDTO> memberships, long userId) {
+		return memberships.stream()
+				.filter(membership -> membership.getUserId() == userId)
+				.findFirst();
+	}
+
 	//////////////////////////////////////////////////////////////////////////////
 
 	/**

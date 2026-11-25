@@ -1,0 +1,40 @@
+
+.text-set-1{
+    display: inline-block;
+    width:100%;
+        
+	position: relative;
+    padding:1rem;
+    
+    box-sizing:border-box;
+}
+
+.text-set-1 > .title{
+    display:block;
+
+    margin-bottom:1rem;
+
+    font-size:2rem;
+}
+
+.text-set-1 > .description{
+    display:block;
+    
+    margin-left:1rem;
+}
+
+
+.text-set-1.red{
+    background:rgba(255,230,230,1);
+    color: rgba(50,0,0,1);
+}
+
+.text-set-1.green{
+    background:rgba(210,230,210,1);
+    color: rgba(0,50,0,1);
+}
+
+.text-set-1.blue{
+    background:rgba(230,230,255,1);
+    color: rgba(0,0,50,1);
+}

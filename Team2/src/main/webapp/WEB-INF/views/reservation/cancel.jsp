@@ -1,0 +1,62 @@
+<%@page import="Team2.DTO.DResourceDTO"%>
+<%@page import="java.util.List"%>
+<%@page import="Team2.DTO.DPenaltyDTO"%>
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+	pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Team2</title>
+<link rel="stylesheet"
+	href="${pageContext.request.contextPath}/css/global.css">
+<link rel="stylesheet"
+	href="${pageContext.request.contextPath}/css/table.css">
+<link rel="stylesheet"
+	href="${pageContext.request.contextPath}/css/button.css">
+<link rel="stylesheet"
+	href="${pageContext.request.contextPath}/css/textset.css">
+<link rel="stylesheet"
+	href="${pageContext.request.contextPath}/css/input.css">
+</head>
+<body>
+	<div class="parent">
+		<div class="text-set-1">
+			<span class="title"> 유닛 (${unitId}) 예약 서비스 </span> <span
+				class="description"> 이 유닛의 자원 예약 목록으로 이동하려면 <span
+				class="button"> <a
+					href='${pageContext.request.contextPath}/loan/list?unitId=${unitId}'>
+						예약 목록</a>
+			</span> 로 이동합니다.
+			</span>
+		</div>
+
+
+
+		<form action="${pageContext.request.contextPath }/loan/cancel"
+			method="POST">
+
+			<input type="hidden" id="unitId" name="unitId"
+				value="<%=request.getAttribute("unitId")%>"> <input
+				type="hidden" id="reservationId" name="reservationId"
+				value="<%=request.getAttribute("reservationId")%>">
+
+
+			<div class="text-set-1 red">
+				<span class="title"> 예약 번호 ${reservation } 번 예약 취소 </span> <span
+					class="description"> 예약을 취소하면 영구적으로 예약이 취소되고 다른 사용자가 물건을 예약할
+					수 있게 됩니다. <br>
+					<button class="button red" type="submit">예약 취소</button>
+
+				</span>
+			</div>
+
+
+		</form>
+	</div>
+</body>
+
+</html>
+
+
+

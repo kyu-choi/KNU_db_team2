@@ -52,11 +52,25 @@ public final class UnitDetailServlet extends HttpServlet {
             request.setAttribute("unit", unit.get());
             request.setAttribute("isMember", Boolean.valueOf(isMember));
             request.setAttribute("isAdmin", Boolean.valueOf(isAdmin));
+            request.setAttribute("errorMessage", resolveErrorMessage(request.getParameter("error")));
             request.getRequestDispatcher(DETAIL_VIEW).forward(request, response);
         } catch (Exception exception) {
             getServletContext().log("Unit 상세 조회 중 오류가 발생했습니다.", exception);
             throw new ServletException("Unit 상세 정보를 조회할 수 없습니다.", exception);
         }
+    }
+
+    private String resolveErrorMessage(String errorCode) {
+        if ("active-loan".equals(errorCode)) {
+            return "진행 중인 대여가 있어 Unit을 삭제할 수 없습니다.";
+        }
+        if ("valid-reservation".equals(errorCode)) {
+            return "유효한 예약이 있어 Unit을 삭제할 수 없습니다.";
+        }
+        if ("close-failed".equals(errorCode)) {
+            return "Unit 삭제를 처리할 수 없습니다.";
+        }
+        return null;
     }
 
     private Long parsePositiveId(String value) {

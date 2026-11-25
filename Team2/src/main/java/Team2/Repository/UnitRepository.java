@@ -81,7 +81,7 @@ public class UnitRepository extends RepositoryBase {
 		List<DUnitDTO> units = new LinkedList<DUnitDTO>();
 
 		try (PreparedStatement st = conn.prepareStatement(
-				"SELECT Unit_id, Name, Description, Created_at, Unit_status,  Invite_code, Creator_user_id FROM MANAGEMENT_UNIT ORDER BY Unit_id")) {
+				"SELECT Unit_id, Name, Description, Created_at, Unit_status, Invite_code, Creator_user_id FROM MANAGEMENT_UNIT WHERE Unit_status = 'ACTIVE' ORDER BY Unit_id")) {
 //		st.setString(1, unitName);
 
 			try (ResultSet rs = st.executeQuery()) {
@@ -107,7 +107,7 @@ public class UnitRepository extends RepositoryBase {
 		List<DUnitDTO> units = new LinkedList<DUnitDTO>();
 
 		try (PreparedStatement st = conn.prepareStatement(
-				"SELECT U.Unit_id, U.Name, U.Description, U.Created_at, U.Unit_status,  U.Invite_code, U.Creator_user_id FROM MANAGEMENT_UNIT U JOIN MEMBERSHIP M ON U.Unit_id = M.Management_unit_id WHERE M.User_id = ? ORDER BY Unit_id")) {
+				"SELECT U.Unit_id, U.Name, U.Description, U.Created_at, U.Unit_status, U.Invite_code, U.Creator_user_id FROM MANAGEMENT_UNIT U JOIN MEMBERSHIP M ON U.Unit_id = M.Management_unit_id WHERE M.User_id = ? AND U.Unit_status = 'ACTIVE' AND M.Member_status = 'ACTIVE' ORDER BY U.Unit_id")) {
 			st.setLong(1, userId);
 
 			try (ResultSet rs = st.executeQuery()) {
@@ -154,9 +154,26 @@ public class UnitRepository extends RepositoryBase {
 //	}
 //	
 
-	private static final String FIND_UNIT_BY_ID_SQL = "SELECT Unit_id, Name, Description, Created_at, Unit_status,  Invite_code, Creator_user_id FROM MANAGEMENT_UNIT WHERE Unit_id = ?";
+	private static final String FIND_UNIT_BY_ID_SQL = "SELECT Unit_id, Name, Description, Created_at, Unit_status, Invite_code, Creator_user_id FROM MANAGEMENT_UNIT WHERE Unit_id = ? AND Unit_status = 'ACTIVE'";
 	private static final String LOCK_ACTIVE_UNIT_BY_ID_SQL =
 			"SELECT Unit_id FROM MANAGEMENT_UNIT WHERE Unit_id = ? AND Unit_status = 'ACTIVE' FOR UPDATE";
+	private static final String EXISTS_ACTIVE_LOAN_SQL =
+			"SELECT 1 FROM LOAN L "
+			+ "JOIN RESERVATION R ON R.Reservation_id = L.Reservation_id "
+			+ "JOIN KNU_RESOURCE KR ON KR.Resource_id = R.Resource_id "
+			+ "WHERE KR.Management_unit_id = ? "
+			+ "AND L.Return_status = 'NOT_RETURNED' AND L.Returned_at IS NULL "
+			+ "FETCH FIRST 1 ROWS ONLY";
+	private static final String EXISTS_VALID_RESERVATION_SQL =
+			"SELECT 1 FROM RESERVATION R "
+			+ "JOIN KNU_RESOURCE KR ON KR.Resource_id = R.Resource_id "
+			+ "WHERE KR.Management_unit_id = ? AND R.Reservation_status = 'CONFIRMED' "
+			+ "AND R.End_at > CAST(SYSTIMESTAMP AT TIME ZONE 'Asia/Seoul' AS TIMESTAMP) "
+			+ "AND NOT EXISTS (SELECT 1 FROM LOAN L WHERE L.Reservation_id = R.Reservation_id) "
+			+ "FETCH FIRST 1 ROWS ONLY";
+	private static final String CLOSE_ACTIVE_UNIT_SQL =
+			"UPDATE MANAGEMENT_UNIT SET Unit_status = 'CLOSED' "
+			+ "WHERE Unit_id = ? AND Unit_status = 'ACTIVE'";
 
 	/***
 	 * 단일 유닛을 하나 가져옵니다.
@@ -189,6 +206,30 @@ public class UnitRepository extends RepositoryBase {
 			try (ResultSet resultSet = statement.executeQuery()) {
 				return resultSet.next();
 			}
+		}
+	}
+
+	public boolean existsActiveLoan(Connection conn, long unitId) throws SQLException {
+		return existsByUnitId(conn, unitId, EXISTS_ACTIVE_LOAN_SQL);
+	}
+
+	public boolean existsValidReservation(Connection conn, long unitId) throws SQLException {
+		return existsByUnitId(conn, unitId, EXISTS_VALID_RESERVATION_SQL);
+	}
+
+	private boolean existsByUnitId(Connection conn, long unitId, String sql) throws SQLException {
+		try (PreparedStatement statement = conn.prepareStatement(sql)) {
+			statement.setLong(1, unitId);
+			try (ResultSet resultSet = statement.executeQuery()) {
+				return resultSet.next();
+			}
+		}
+	}
+
+	public int closeActiveUnit(Connection conn, long unitId) throws SQLException {
+		try (PreparedStatement statement = conn.prepareStatement(CLOSE_ACTIVE_UNIT_SQL)) {
+			statement.setLong(1, unitId);
+			return statement.executeUpdate();
 		}
 	}
 

@@ -164,4 +164,44 @@ public class UnitService extends ServiceBase {
 		}
 	}
 
+	/**
+	 * ACTIVE ADMIN 권한과 진행 중인 대여·유효 예약을 확인한 뒤 Unit을 CLOSED로 변경한다.
+	 */
+	public void closeUnit(long userId, long unitId) throws Exception {
+		if (userId <= 0 || unitId <= 0) {
+			throw new IllegalArgumentException("userId와 unitId는 1 이상이어야 합니다.");
+		}
+
+		Connection conn = null;
+		try {
+			conn = this.getConnection();
+			if (!unitRepository.lockActiveUnitById(conn, unitId)) {
+				throw new IllegalStateException("존재하지 않거나 ACTIVE 상태가 아닌 Unit입니다.");
+			}
+			if (!membershipRepository.existsActiveMembership(conn, userId, unitId)
+					|| !membershipRepository.isAdminByUserId(conn, userId, unitId)) {
+				throw new SecurityException("해당 Unit의 ACTIVE ADMIN만 삭제할 수 있습니다.");
+			}
+			if (unitRepository.existsActiveLoan(conn, unitId)) {
+				throw new IllegalStateException("진행 중인 대여가 있어 Unit을 삭제할 수 없습니다.");
+			}
+			if (unitRepository.existsValidReservation(conn, unitId)) {
+				throw new IllegalStateException("유효한 예약이 있어 Unit을 삭제할 수 없습니다.");
+			}
+
+			int affectedRows = unitRepository.closeActiveUnit(conn, unitId);
+			if (affectedRows != 1) {
+				throw new IllegalStateException("Unit 상태가 변경되어 삭제하지 못했습니다.");
+			}
+			this.commit(conn);
+		} catch (Exception exception) {
+			if (conn != null) {
+				this.rollback(conn);
+			}
+			throw exception;
+		} finally {
+			this.freeConnection(conn);
+		}
+	}
+
 }

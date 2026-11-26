@@ -58,7 +58,7 @@ public class NoticeRepository extends RepositoryBase {
 
 			try (ResultSet rs = st.getGeneratedKeys()) {
 				if (rs.next())
-					return rs.getInt(1);
+					return rs.getLong(1);
 			}
 		}
 

@@ -22,7 +22,7 @@ public final class RegisterServlet extends HttpServlet {
             throws ServletException, IOException {
         HttpSession session = request.getSession(false);
         if (session != null && session.getAttribute("userId") instanceof Long) {
-            response.sendRedirect(request.getContextPath() + "/");
+            response.sendRedirect(request.getContextPath() + "/unit/list");
             return;
         }
 

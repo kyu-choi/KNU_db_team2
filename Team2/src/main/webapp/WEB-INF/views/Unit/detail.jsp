@@ -48,6 +48,7 @@
     <% if (isMember) { %>
         <p>이 Unit에 참여 중입니다.<%= isAdmin ? " 관리자 권한이 있습니다." : "" %></p>
         <p><a href="<%= request.getContextPath() %>/unit/members?unitId=<%= unit.getUnitID() %>">회원 목록 보기</a></p>
+        <p><a href="<%= request.getContextPath() %>/resource/list?unitId=<%= unit.getUnitID() %>">Resource 목록 보기</a></p>
         <% if (isAdmin) { %>
             <form method="post" action="<%= request.getContextPath() %>/unit/delete">
                 <input type="hidden" name="unitId" value="<%= unit.getUnitID() %>">

@@ -50,13 +50,16 @@
         <p><a href="<%= request.getContextPath() %>/unit/members?unitId=<%= unit.getUnitID() %>">회원 목록 보기</a></p>
         <p><a href="<%= request.getContextPath() %>/resource/list?unitId=<%= unit.getUnitID() %>">Resource 목록 보기</a></p>
         <p><a href="<%= request.getContextPath() %>/notice/list?unitId=<%= unit.getUnitID() %>">공지사항 보기</a></p>
+        <p><a href="<%= request.getContextPath() %>/loan/mystatus?unitId=<%= unit.getUnitID() %>">내 예약·대여 현황 및 이력</a></p>
+        <p><a href="<%= request.getContextPath() %>/penalty/status?unitId=<%= unit.getUnitID() %>">내 벌점 조회</a></p>
         <% if (isAdmin) { %>
+            <p><a href="<%= request.getContextPath() %>/penalty/admin/list?unitId=<%= unit.getUnitID() %>">Unit 벌점 관리</a></p>
+            <p>벌점 부여와 이용 제한 설정·해제는 회원 목록에서 대상을 선택하세요.</p>
             <form method="post" action="<%= request.getContextPath() %>/unit/delete">
                 <input type="hidden" name="unitId" value="<%= unit.getUnitID() %>">
                 <button type="submit">Unit 삭제</button>
             </form>
         <% } %>
-        <p>Unit 내부 기능은 이후 화면에서 제공될 예정입니다.</p>
     <% } else if (!"ACTIVE".equals(unit.getUnitStatus())) { %>
         <p>현재 상태에서는 이 Unit에 참여할 수 없습니다.</p>
     <% } else { %>

@@ -21,6 +21,8 @@
 </head>
 <body>
 	<div class="parent">
+		<p><a class="button blue" href="${pageContext.request.contextPath}/unit/detail?unitId=${requestScope.unitId}">유닛으로 돌아가기</a></p>
+
 
 		<div class="text-set-1">
 			<span class="title"> 예약 목록 </span> <span class="description">

@@ -20,6 +20,7 @@
 <body>
 	<div class="parent">
 		<p><a class="button blue" href="${pageContext.request.contextPath}/unit/detail?unitId=${requestScope.unitId}">유닛으로 돌아가기</a></p>
+		<p><a class="button blue" href="${pageContext.request.contextPath}/unit/members?unitId=${requestScope.unitId}">회원 목록으로 돌아가기</a></p>
 
 
 		<div class="text-set-1">

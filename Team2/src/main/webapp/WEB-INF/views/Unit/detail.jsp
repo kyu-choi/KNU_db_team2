@@ -122,6 +122,7 @@ String errorMessage = (String) request.getAttribute("errorMessage");
 				class="button red"><a
 					href="<%=request.getContextPath()%>/penalty/admin/list?unitId=<%=unit.getUnitID()%>">유닛
 						벌점 관리</a></span>
+				<a class="button red" href="<%=request.getContextPath()%>/unit/members?unitId=<%=unit.getUnitID()%>">이용 제한 관리 (회원 선택)</a>
 				<form method="post"
 					action="<%=request.getContextPath()%>/unit/delete">
 					<input type="hidden" name="unitId" value="<%=unit.getUnitID()%>">

@@ -24,23 +24,30 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <title>Resource 목록 - Team2</title>
+    <title>자원 목록 - Team2</title>
+
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/global.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/button.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/table.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/textset.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/input.css">
 </head>
 <body>
-    <h1>Resource 목록</h1>
+<main class="parent">
+    <h1>자원 목록</h1>
 
     <% if (errorMessage != null) { %>
-        <p><%= escapeHtml(errorMessage) %></p>
+        <p class="message-error"><%= escapeHtml(errorMessage) %></p>
     <% } %>
 
     <% if (isAdmin) { %>
-        <p><a href="<%= request.getContextPath() %>/resource/create?unitId=<%= unitId %>">Resource 등록</a></p>
+        <p><a href="<%= request.getContextPath() %>/resource/create?unitId=<%= unitId %>">자원 등록</a></p>
     <% } %>
 
     <% if (resources == null || resources.isEmpty()) { %>
         <p>등록된 Resource가 없습니다.</p>
     <% } else { %>
-        <table border="1">
+        <table class="resource-table">
             <thead>
                 <tr>
                     <th>ID</th>
@@ -66,7 +73,7 @@
                             <form method="post" action="<%= request.getContextPath() %>/resource/delete">
                                 <input type="hidden" name="unitId" value="<%= unitId %>">
                                 <input type="hidden" name="resourceId" value="<%= resource.getResourceId() %>">
-                                <button type="submit">삭제</button>
+                                <button class="button red" type="submit">삭제</button>
                             </form>
                         </td>
                     <% } %>
@@ -77,6 +84,7 @@
     <% } %>
 
     <p><a href="<%= request.getContextPath() %>/loan/list?unitId=<%= unitId %>">예약 가능한 자원 보기</a></p>
-    <p><a href="<%= request.getContextPath() %>/unit/detail?unitId=<%= unitId %>">Unit 상세로 돌아가기</a></p>
+    <p><a href="<%= request.getContextPath() %>/unit/detail?unitId=<%= unitId %>">유닛 상세로 돌아가기</a></p>
+</main>
 </body>
 </html>

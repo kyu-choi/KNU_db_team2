@@ -1,35 +1,44 @@
-table{
-    outline:none;
-    border:none;
-    margin:0px;
-    padding:0px;
+table {
+    width: 100%;
+    margin: 20px 0;
+    border: 1px solid #dce2e8;
     border-collapse: collapse;
-    border-spacing: 0;
+    font-size: 14px;
+    line-height: 1.6;
+}
 
-    border-radius: 0.5rem;
-    
+th, td {
+    padding: 12px 14px;
+    border: 1px solid #dce2e8;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
 }
-tr{
-    margin:0px;
-    padding:0px;
-    outline:none;
-    border:none;
 
-    
-    background:rgba(255,255,255,0);
+thead, tr.header, table:not(:has(thead)) > tbody > tr:first-child {
+    background: #edf2f7;
+    color: #334155;
+    font-weight: 700;
 }
-tr:hover{
-    background: rgba(250,250,250,1);
+
+tbody tr:nth-child(even) {
+    background: #fafbfd;
 }
-td{
-    outline:none;
-    border:none;
+
+tbody tr:hover {
+    background: #f1f5f9;
 }
-tr.header{
-    background:rgba(255,255,255,1);
-    border-radius: 0.5rem;
-    box-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+
+td p {
+    margin: 0;
 }
-td{
-    padding:1rem;
+
+td .button, td button {
+    padding: 6px 10px;
+    font-size: 14px;
+}
+
+td > a {
+    display: inline-block;
+    margin: 4px 10px 4px 0;
 }

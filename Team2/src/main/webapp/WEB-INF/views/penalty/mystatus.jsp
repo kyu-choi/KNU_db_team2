@@ -6,7 +6,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Team2</title>
+<title>내 벌점 조회 - Team2</title>
 <link rel="stylesheet"
 	href="${pageContext.request.contextPath}/css/global.css">
 <link rel="stylesheet"

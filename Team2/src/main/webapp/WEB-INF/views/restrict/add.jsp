@@ -5,7 +5,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Team2</title>
+<title>이용 제한 설정 - Team2</title>
 <link rel="stylesheet"
 	href="${pageContext.request.contextPath}/css/global.css">
 <link rel="stylesheet"

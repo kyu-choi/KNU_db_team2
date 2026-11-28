@@ -24,13 +24,20 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <title>Resource 등록 - Team2</title>
+    <title>자원 등록 - Team2</title>
+
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/global.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/button.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/table.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/textset.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/input.css">
 </head>
 <body>
-    <h1>Resource 등록</h1>
+<main class="parent">
+    <h1>자원 등록</h1>
 
     <% if (errorMessage != null) { %>
-        <p><%= escapeHtml(errorMessage) %></p>
+        <p class="message-error"><%= escapeHtml(errorMessage) %></p>
     <% } %>
 
     <form method="post" action="<%= request.getContextPath() %>/resource/create">
@@ -54,9 +61,10 @@
                 <option value="EQUIPMENT" <%= "EQUIPMENT".equals(resourceType) ? "selected" : "" %>>장비</option>
             </select>
         </p>
-        <button type="submit">등록</button>
+        <button class="button green" type="submit">등록</button>
     </form>
 
-    <p><a href="<%= request.getContextPath() %>/resource/list?unitId=<%= unitId %>">Resource 목록으로 돌아가기</a></p>
+    <p><a href="<%= request.getContextPath() %>/resource/list?unitId=<%= unitId %>">자원 목록으로 돌아가기</a></p>
+</main>
 </body>
 </html>

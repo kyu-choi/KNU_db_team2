@@ -21,6 +21,20 @@ public class ResourceRepository extends RepositoryBase {
 			+ "FROM KNU_RESOURCE WHERE Resource_id = ?";
 
 	private static final String LOCK_RESOURCE_BY_ID_SQL = FIND_RESOURCE_BY_ID_SQL + " FOR UPDATE";
+	private static final String EXISTS_ACTIVE_LOAN_SQL = "SELECT 1 FROM LOAN L "
+			+ "JOIN RESERVATION R ON R.Reservation_id = L.Reservation_id "
+			+ "WHERE R.Resource_id = ? "
+			+ "AND L.Return_status = 'NOT_RETURNED' AND L.Returned_at IS NULL "
+			+ "FETCH FIRST 1 ROWS ONLY";
+	private static final String EXISTS_VALID_RESERVATION_SQL = "SELECT 1 FROM RESERVATION R "
+			+ "WHERE R.Resource_id = ? AND R.Reservation_status = 'CONFIRMED' "
+			+ "AND R.End_at > CAST(SYSTIMESTAMP AT TIME ZONE 'Asia/Seoul' AS TIMESTAMP) "
+			+ "AND NOT EXISTS (SELECT 1 FROM LOAN L WHERE L.Reservation_id = R.Reservation_id) "
+			+ "FETCH FIRST 1 ROWS ONLY";
+	private static final String DISABLE_RESOURCE_SQL = "UPDATE KNU_RESOURCE "
+			+ "SET Resource_status = 'UNAVAILABLE' "
+			+ "WHERE Resource_id = ? AND Management_unit_id = ? "
+			+ "AND Resource_status IN ('AVAILABLE', 'MAINTENANCE')";
 
 	public ResourceRepository() {
 		// TODO Auto-generated constructor stub
@@ -82,7 +96,7 @@ public class ResourceRepository extends RepositoryBase {
 		List<DResourceDTO> resources = new LinkedList<DResourceDTO>();
 
 		try (PreparedStatement st = conn.prepareStatement(
-				"SELECT Resource_id, Location, Name, Description, Resource_type, Resource_status, Management_unit_id FROM KNU_RESOURCE WHERE Management_unit_id = ? ORDER BY Resource_id")) {
+				"SELECT Resource_id, Location, Name, Description, Resource_type, Resource_status, Management_unit_id FROM KNU_RESOURCE WHERE Management_unit_id = ? AND Resource_status <> 'UNAVAILABLE' ORDER BY Resource_id")) {
 //		st.setString(1, unitName);
 			st.setLong(1, unitId);
 
@@ -108,6 +122,31 @@ public class ResourceRepository extends RepositoryBase {
 	 */
 	public Optional<DResourceDTO> findResourceByIdForUpdate(Connection conn, long resourceId) throws SQLException {
 		return findResource(conn, resourceId, LOCK_RESOURCE_BY_ID_SQL);
+	}
+
+	public boolean existsActiveLoan(Connection conn, long resourceId) throws SQLException {
+		return existsByResourceId(conn, resourceId, EXISTS_ACTIVE_LOAN_SQL);
+	}
+
+	public boolean existsValidReservation(Connection conn, long resourceId) throws SQLException {
+		return existsByResourceId(conn, resourceId, EXISTS_VALID_RESERVATION_SQL);
+	}
+
+	private boolean existsByResourceId(Connection conn, long resourceId, String sql) throws SQLException {
+		try (PreparedStatement statement = conn.prepareStatement(sql)) {
+			statement.setLong(1, resourceId);
+			try (ResultSet resultSet = statement.executeQuery()) {
+				return resultSet.next();
+			}
+		}
+	}
+
+	public int disableResource(Connection conn, long resourceId, long unitId) throws SQLException {
+		try (PreparedStatement statement = conn.prepareStatement(DISABLE_RESOURCE_SQL)) {
+			statement.setLong(1, resourceId);
+			statement.setLong(2, unitId);
+			return statement.executeUpdate();
+		}
 	}
 
 	private Optional<DResourceDTO> findResource(Connection conn, long resourceId, String sql) throws SQLException {

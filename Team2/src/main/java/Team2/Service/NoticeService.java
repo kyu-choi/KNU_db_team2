@@ -46,11 +46,17 @@ public class NoticeService extends ServiceBase {
 
 		try {
 
-			if (title == null)
-				title = "제목 없음";
-
-			if (content == null)
-				content = "내용 없음";
+			if (title == null || title.isBlank() || content == null || content.isBlank()) {
+				throw new IllegalArgumentException("제목과 내용을 입력해 주세요.");
+			}
+			title = title.trim();
+			content = content.trim();
+			if (!unitRepository.lockActiveUnitById(conn, managementUnitId)) {
+				throw new SecurityException("ACTIVE 상태의 Unit에만 공지사항을 등록할 수 있습니다.");
+			}
+			if (!isActiveAdmin(conn, actorUserId, managementUnitId)) {
+				throw new SecurityException("해당 Unit의 ACTIVE ADMIN만 공지사항을 등록할 수 있습니다.");
+			}
 
 			// TODO managementUnitId가 존재하는지 확인
 			if (unitRepository.exists(conn, managementUnitId) == false)
@@ -87,7 +93,7 @@ public class NoticeService extends ServiceBase {
 			return result;
 			
 		}catch(Exception e) {
-			this.rollback(conn);
+			if (conn != null) this.rollback(conn);
 			throw e;
 		} finally {
 			this.freeConnection(conn);
@@ -197,12 +203,15 @@ public class NoticeService extends ServiceBase {
 
 			// TODO noticeId의 대상 관리 유닛 조회
 			long unitId = notice.getManagementUnitId();
+			if (!isActiveAdmin(conn, actorUserId, unitId)) {
+				throw new SecurityException("해당 Unit의 ACTIVE ADMIN만 공지사항을 삭제할 수 있습니다.");
+			}
 
 			// TODO 대상 관리 유닛의 관리자에 userId가 있는지 확인 (관리자 여부)
 			if (membershipService.isAdminByUserId(conn, actorUserId, unitId) == false)
 				throw new Exception("이 유닛의 관리자만 게시글을 제거할 수 있습니다.");
 
-			return noticeRepository.delNotice(conn, noticeId) >= 1;
+			return noticeRepository.delNotice(conn, noticeId) == 1;
 
 		} catch (SQLException e) {
 			throw new Exception("Internal Server Error : " + e.getMessage());
@@ -227,5 +236,53 @@ public class NoticeService extends ServiceBase {
 			this.freeConnection(conn);
 		}
 
+	}
+
+	private boolean isActiveAdmin(Connection conn, long userId, long unitId) throws SQLException {
+		if (userId <= 0 || unitId <= 0) {
+			throw new IllegalArgumentException("사용자 ID와 Unit ID는 양수여야 합니다.");
+		}
+		return membershipRepository.existsActiveMembership(conn, userId, unitId)
+				&& membershipRepository.isAdminByUserId(conn, userId, unitId);
+	}
+
+	public boolean isActiveAdmin(long userId, long unitId) throws Exception {
+		Connection conn = null;
+		try {
+			conn = getConnection();
+			return isActiveAdmin(conn, userId, unitId);
+		} finally {
+			freeConnection(conn);
+		}
+	}
+
+	/** 요청 Unit과 공지 소속을 같은 트랜잭션에서 확인한 뒤 기존 삭제 정책을 적용한다. */
+	public boolean deleteNotice(long userId, long unitId, long noticeId) throws Exception {
+		if (userId <= 0 || unitId <= 0 || noticeId <= 0) {
+			throw new IllegalArgumentException("ID는 양수여야 합니다.");
+		}
+		Connection conn = null;
+		try {
+			conn = getConnection();
+			if (!unitRepository.lockActiveUnitById(conn, unitId)
+					|| !isActiveAdmin(conn, userId, unitId)) {
+				throw new SecurityException("해당 Unit의 ACTIVE ADMIN만 공지사항을 삭제할 수 있습니다.");
+			}
+			DNoticeDTO notice = noticeRepository.getNotice(conn, noticeId)
+					.orElseThrow(() -> new IllegalStateException("존재하지 않는 공지사항입니다."));
+			if (notice.getManagementUnitId() != unitId) {
+				throw new SecurityException("해당 Unit의 공지사항이 아닙니다.");
+			}
+			if (!deleteNotice(conn, userId, noticeId)) {
+				throw new IllegalStateException("공지사항이 이미 삭제되었거나 변경되었습니다.");
+			}
+			commit(conn);
+			return true;
+		} catch (Exception exception) {
+			if (conn != null) rollback(conn);
+			throw exception;
+		} finally {
+			freeConnection(conn);
+		}
 	}
 }

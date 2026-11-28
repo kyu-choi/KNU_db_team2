@@ -72,6 +72,11 @@
                             <button type="submit">강퇴</button>
                         </form>
                     <% } %>
+                    <% if (isAdmin) { %>
+                        <a href="<%= request.getContextPath() %>/penalty/admin/add?unitId=<%= unit.getUnitID() %>&amp;membershipId=<%= membership.getMembershipId() %>">벌점 부여</a>
+                        <a href="<%= request.getContextPath() %>/penalty/admin/restrict?unitId=<%= unit.getUnitID() %>&amp;membershipId=<%= membership.getMembershipId() %>">이용 제한</a>
+                        <a href="<%= request.getContextPath() %>/penalty/admin/unban?unitId=<%= unit.getUnitID() %>&amp;membershipId=<%= membership.getMembershipId() %>">제한 해제</a>
+                    <% } %>
                     </td>
                 </tr>
             <% } %>

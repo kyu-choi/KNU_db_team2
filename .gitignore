@@ -30,3 +30,14 @@ Thumbs.db
 
 # External Java libraries
 *.jar
+
+# Fonts(저작권 문제 등 방지)
+*.ttf
+*.otf
+*.woff
+*.wof2
+*.eot
+*.fon
+*.fnt
+*.ttc
+*.otc

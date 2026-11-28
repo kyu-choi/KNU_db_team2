@@ -45,7 +45,7 @@ public class RestrictionService extends ServiceBase {
 		try {
 
 			// TODO restrictedMembershipId가 속하는 유닛 ID가져오기
-			long unitId = membershipService.getUnitIdByMembershipId(conn,restrictedMembershipId);
+			long unitId = membershipService.getUnitIdByMembershipId(conn, restrictedMembershipId);
 
 			Optional<DMembershipDTO> actorMembership = membershipRepository.getMembershipByUserIdAndUnitId(conn,
 					actorUserId, unitId);
@@ -55,16 +55,16 @@ public class RestrictionService extends ServiceBase {
 			DMembershipDTO actorMembershipObject = actorMembership.get();
 
 			// TODO restrictedMembershipId와 grantorMembershipId가 같은 그룹에 속한지 확인
-			if (membershipService.isContainsSameUnit(conn,restrictedMembershipId,
+			if (membershipService.isContainsSameUnit(conn, restrictedMembershipId,
 					actorMembershipObject.getMembershipId()) == false)
 				throw new Exception("이 관리 유닛에 해당하는 멤버만 제한할 수 있습니다.");
 
 			// TODO grantorMembershipId가 관리자인지 확인
-			if (membershipService.isAdminByUserId(conn,actorUserId, unitId) == false)
+			if (membershipService.isAdminByUserId(conn, actorUserId, unitId) == false)
 				throw new Exception("요청자가 관리자가 아닙니다.");
 
 			// TODO 이미 restrictedMembershipId가 제한되어 있는지 확인
-			if (isRestriction(conn,restrictedMembershipId))
+			if (isRestriction(conn, restrictedMembershipId))
 				throw new Exception("이미 제한된 사용자 입니다.");
 
 			int index = restrictionRepository.addRestriction(conn, unbanAt, reasons, restrictedMembershipId,
@@ -82,12 +82,35 @@ public class RestrictionService extends ServiceBase {
 		Connection conn = null;
 		try {
 			conn = this.getConnection();
-			long result= addRestriction(conn, unbanAt, reasons, restrictedMembershipId, actorUserId);
-
+			long result = addRestriction(conn, unbanAt, reasons, restrictedMembershipId, actorUserId);
 
 			this.commit(conn);
 			return result;
-		}catch(Exception e) {
+		} catch (Exception e) {
+			this.rollback(conn);
+			throw e;
+		} finally {
+			this.freeConnection(conn);
+		}
+	}
+
+	private Optional<DRestrictionDTO> getRestrictionByMembershipId(Connection conn, long restrictedMembershipId)
+			throws Exception {
+		// TODO
+
+		Optional<DRestrictionDTO> restriction;
+		restriction = restrictionRepository.getRestrictionByRestrictedMembershipId(conn, restrictedMembershipId);
+
+		return restriction;
+	}
+
+	public Optional<DRestrictionDTO> getRestrictionByMembershipId(long restrictedMembershipId) throws Exception {
+		Connection conn = null;
+		try {
+			conn = this.getConnection();
+			return getRestrictionByMembershipId(conn, restrictedMembershipId);
+
+		} catch (Exception e) {
 			this.rollback(conn);
 			throw e;
 		} finally {
@@ -129,7 +152,7 @@ public class RestrictionService extends ServiceBase {
 			conn = this.getConnection();
 			return isRestriction(conn, restrictedMembershipId);
 
-		}catch(Exception e) {
+		} catch (Exception e) {
 			this.rollback(conn);
 			throw e;
 		} finally {
@@ -153,7 +176,7 @@ public class RestrictionService extends ServiceBase {
 		try {
 
 			// TODO restrictedMembershipId가 속하는 유닛 ID가져오기
-			long unitId = membershipService.getUnitIdByMembershipId(conn,restrictedMembershipId);
+			long unitId = membershipService.getUnitIdByMembershipId(conn, restrictedMembershipId);
 
 			Optional<DMembershipDTO> actorMembership = membershipRepository.getMembershipByUserIdAndUnitId(conn,
 					actorUserId, unitId);
@@ -163,23 +186,21 @@ public class RestrictionService extends ServiceBase {
 			DMembershipDTO actorMembershipObject = actorMembership.get();
 
 			// TODO restrictedMembershipId와 grantorMembershipId가 같은 그룹에 속한지 확인
-			if (membershipService.isContainsSameUnit(conn,restrictedMembershipId,
+			if (membershipService.isContainsSameUnit(conn, restrictedMembershipId,
 					actorMembershipObject.getMembershipId()) == false)
 				throw new Exception("이 관리 유닛에 해당하는 멤버만 제한할 수 있습니다.");
 
 			// TODO grantorMembershipId가 관리자인지 확인
-			if (membershipService.isAdminByUserId(conn,actorUserId, unitId) == false)
+			if (membershipService.isAdminByUserId(conn, actorUserId, unitId) == false)
 				throw new Exception("요청자가 관리자가 아닙니다.");
 
-			if (this.isRestriction(conn,restrictedMembershipId) == false)
+			if (this.isRestriction(conn, restrictedMembershipId) == false)
 				return 0;
 
 			int rows = restrictionRepository.delRestriction(conn, restrictedMembershipId);
 
-
 			return rows;
-			
-			
+
 		} catch (SQLException e) {
 			throw new Exception("Internal Server Error : " + e.getMessage());
 		}
@@ -195,8 +216,8 @@ public class RestrictionService extends ServiceBase {
 
 			this.commit(conn);
 			return result;
-			
-		}catch(Exception e) {
+
+		} catch (Exception e) {
 			this.rollback(conn);
 			throw e;
 		} finally {

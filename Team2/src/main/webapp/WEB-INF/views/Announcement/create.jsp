@@ -23,6 +23,8 @@
 </head>
 <body>
 <main class="parent">
+    <p><a class="button blue" href="${pageContext.request.contextPath}/unit/detail?unitId=${requestScope.unitId}">유닛으로 돌아가기</a></p>
+
     <h1>공지사항 등록</h1>
     <% if (errorMessage != null) { %>
         <p class="message-error"><%= escapeHtml(errorMessage) %></p>

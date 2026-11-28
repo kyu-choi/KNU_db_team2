@@ -7,7 +7,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Team2</title>
+<title>예약 자원 목록 - Team2</title>
 <link rel="stylesheet"
 	href="${pageContext.request.contextPath}/css/global.css">
 <link rel="stylesheet"

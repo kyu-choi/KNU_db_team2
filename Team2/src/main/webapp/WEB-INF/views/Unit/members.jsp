@@ -28,13 +28,20 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <title>Unit 회원 목록 - Team2</title>
+    <title>유닛 회원 관리 - Team2</title>
+
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/global.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/button.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/table.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/textset.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/input.css">
 </head>
 <body>
+<main class="parent">
     <h1><%= escapeHtml(unit.getName()) %> 회원 목록</h1>
 
     <% if (errorMessage != null) { %>
-        <p><%= escapeHtml(errorMessage) %></p>
+        <p class="message-error"><%= escapeHtml(errorMessage) %></p>
     <% } %>
 
     <% if (memberships == null || memberships.isEmpty()) { %>
@@ -63,13 +70,13 @@
                     <% if (membership.getUserId() == currentUserId.longValue()) { %>
                         <form method="post" action="<%= request.getContextPath() %>/unit/leave">
                             <input type="hidden" name="unitId" value="<%= unit.getUnitID() %>">
-                            <button type="submit">탈퇴</button>
+                            <button class="button red" type="submit">탈퇴</button>
                         </form>
                     <% } else if (isAdmin && "MEMBER".equals(membership.getMemberRole())) { %>
                         <form method="post" action="<%= request.getContextPath() %>/unit/kick">
                             <input type="hidden" name="unitId" value="<%= unit.getUnitID() %>">
                             <input type="hidden" name="targetUserId" value="<%= membership.getUserId() %>">
-                            <button type="submit">강퇴</button>
+                            <button class="button red" type="submit">강퇴</button>
                         </form>
                     <% } %>
                     <% if (isAdmin) { %>
@@ -85,5 +92,6 @@
     <% } %>
 
     <p><a href="<%= request.getContextPath() %>/unit/detail?unitId=<%= unit.getUnitID() %>">Unit 상세로 돌아가기</a></p>
+</main>
 </body>
 </html>

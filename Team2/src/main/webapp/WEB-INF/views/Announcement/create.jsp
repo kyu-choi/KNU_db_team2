@@ -18,12 +18,14 @@
     <link rel="stylesheet" href="<%= request.getContextPath() %>/css/global.css">
     <link rel="stylesheet" href="<%= request.getContextPath() %>/css/button.css">
     <link rel="stylesheet" href="<%= request.getContextPath() %>/css/table.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/textset.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/input.css">
 </head>
 <body>
-<main class="box-set-1">
+<main class="parent">
     <h1>공지사항 등록</h1>
     <% if (errorMessage != null) { %>
-        <p><%= escapeHtml(errorMessage) %></p>
+        <p class="message-error"><%= escapeHtml(errorMessage) %></p>
     <% } %>
     <form method="post" action="<%= request.getContextPath() %>/notice/create">
         <input type="hidden" name="unitId" value="<%= unitId %>">

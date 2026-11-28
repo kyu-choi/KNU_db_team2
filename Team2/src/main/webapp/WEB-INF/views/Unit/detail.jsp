@@ -15,11 +15,10 @@ String errorMessage = (String) request.getAttribute("errorMessage");
 %>
 <!DOCTYPE html>
 <html lang="ko">
-<html>
 
 <head>
 <meta charset="UTF-8">
-<title>Unit 상세 - Team2</title>
+<title>유닛 상세 - Team2</title>
 
 <link rel="stylesheet"
 	href="${pageContext.request.contextPath}/css/global.css">
@@ -95,11 +94,11 @@ String errorMessage = (String) request.getAttribute("errorMessage");
 		</div>
 
 		<div class="text-set-1">
-			<span class="title"> 수행 </span> <span class="description">
+			<span class="title"> 서비스 메뉴 </span> <span class="description">
 				<p>어떤 작업을 수행하시겠어요?</p> <span class="button blue"><a
 					href="<%=request.getContextPath()%>/unit/members?unitId=<%=unit.getUnitID()%>">회원
 						목록 보기</a></span> <span class="button blue"><a
-					href="<%=request.getContextPath()%>/resource/list?unitId=<%=unit.getUnitID()%>">Resource
+					href="<%=request.getContextPath()%>/resource/list?unitId=<%=unit.getUnitID()%>">자원
 						목록 보기</a></span> <span class="button blue"><a
 					href="<%=request.getContextPath()%>/notice/list?unitId=<%=unit.getUnitID()%>">공지사항
 						보기</a></span> <span class="button blue"><a
@@ -121,7 +120,7 @@ String errorMessage = (String) request.getAttribute("errorMessage");
 			<span class="title"> 관리자 도구 </span> <span class="description">
 				<p>벌점 부여와 이용 제한 설정·해제는 회원 목록에서 대상을 선택하세요.</p> <span
 				class="button red"><a
-					href="<%=request.getContextPath()%>/penalty/admin/list?unitId=<%=unit.getUnitID()%>">Unit
+					href="<%=request.getContextPath()%>/penalty/admin/list?unitId=<%=unit.getUnitID()%>">유닛
 						벌점 관리</a></span>
 				<form method="post"
 					action="<%=request.getContextPath()%>/unit/delete">

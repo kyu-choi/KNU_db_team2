@@ -122,7 +122,7 @@ public class ReturnPhotoServlet extends HttpServlet {
 	private void forwardWithError(HttpServletRequest request, HttpServletResponse response, String errorMessage)
 			throws ServletException, IOException {
 		request.setAttribute("errorMessage", errorMessage);
-		request.getRequestDispatcher("/WEB-INF/views/error/invalid.jsp").forward(request, response);
+		request.getRequestDispatcher("/WEB-INF/views/Error/Invalid.jsp").forward(request, response);
 	}
 
 }

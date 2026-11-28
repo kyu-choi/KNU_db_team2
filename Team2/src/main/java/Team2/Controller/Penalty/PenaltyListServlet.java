@@ -1,9 +1,13 @@
 package Team2.Controller.Penalty;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
+import Team2.DTO.DMembershipDTO;
 import Team2.DTO.DPenaltyDTO;
+import Team2.DTO.DRestrictionDTO;
 import Team2.Web.SessionManager;
 import Team2.Web.WebAppContainer;
 import jakarta.servlet.ServletContext;
@@ -43,10 +47,24 @@ public class PenaltyListServlet extends HttpServlet {
 			ServletContext context = req.getServletContext();
 			WebAppContainer container = (WebAppContainer)context.getAttribute(WebAppContainer.CONTEXT_ATTRIBUTE);
 
-		
+			
 			List<DPenaltyDTO> penalties =container.getPenaltyService().listPenaltyByManagementUnitId(userId, unitId);
 			req.setAttribute("penalties", penalties);
 			req.setAttribute("unitId", unitId);
+			
+
+			List<DMembershipDTO> members =container.getMembershipService().listMembershipsByUnitId(unitId);
+			List<DRestrictionDTO> restrictions = new ArrayList<DRestrictionDTO>();
+			
+			for(DMembershipDTO member : members) {
+				
+				Optional<DRestrictionDTO> dtos =  container.getRestrictionService().getRestrictionByMembershipId(member.getMembershipId());
+				
+				if(dtos.isEmpty()==false)
+				restrictions.add(dtos.get());
+			}
+			req.setAttribute("restrictions", restrictions);
+			
 
         } catch (IllegalStateException exception) {
             forwardWithError(req, resp, exception.getMessage());
@@ -71,7 +89,7 @@ public class PenaltyListServlet extends HttpServlet {
             HttpServletRequest request, HttpServletResponse response, String errorMessage)
             throws ServletException, IOException {
         request.setAttribute("errorMessage", errorMessage);
-        request.getRequestDispatcher("/WEB-INF/views/error/invalid.jsp").forward(request, response);
+        request.getRequestDispatcher("/WEB-INF/views/Error/Invalid.jsp").forward(request, response);
     }
 
 }

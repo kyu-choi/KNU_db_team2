@@ -1,3 +1,4 @@
+<%@page import="Team2.DTO.DRestrictionDTO"%>
 <%@page import="java.util.List"%>
 <%@page import="Team2.DTO.DPenaltyDTO"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
@@ -60,7 +61,44 @@
 			out.println("</td></tr>");
 		}
 		out.println("</table>");
+		
+		
+		
 		%>
+		
+		<div class="text-set-1 green">
+			<span class="title"> 이용 제한 실태 </span> <span class="description">
+			 해당 유닛 내 이용 제한된 사용자 정보입니다. </span>
+		</div>
+		
+		<%
+		List<DRestrictionDTO> restrictions = (List<DRestrictionDTO>) request.getAttribute("restrictions");
+		out.println("<table width='100%'>");
+		out.println(
+				"<tr><td>기록 번호</td><td>제한 대상자</td><td>제한 시작</td><td>제한 종료</td><td>사유</td><td>제한자</td></tr>");
+
+		for (DRestrictionDTO res : restrictions) {
+
+			out.println("<tr><td>");
+			out.println(res.getRestrictionId());
+			out.println("</td><td>");
+			out.println(res.getRestrictedMembershipId());
+			out.println("</td><td>");
+			out.println(res.getBanAt());
+			out.println("</td><td>");
+			out.println(res.getUnbanAt());
+			out.println("</td><td>");
+			out.println(res.getReason());
+			out.println("</td><td>");
+			out.println(res.getGrantorMembershipId());
+			out.println("</td></tr>");
+		}
+		out.println("</table>");
+		
+		
+		
+		%>
+		
 	</div>
 </body>
 

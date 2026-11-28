@@ -41,3 +41,8 @@ Thumbs.db
 *.fnt
 *.ttc
 *.otc
+
+# 외부 압축 가능한 문서들
+*.ppt
+*.pptx
+*.zip

@@ -39,6 +39,9 @@
 <body>
 <main class="parent">
     <h1><%= escapeHtml(unit.getName()) %> 회원 목록</h1>
+    <% if (isAdmin) { %>
+        <p>이용 제한 관리: 아래 회원의 이용 제한 설정 또는 해제 버튼을 선택하세요. 회원 상태는 멤버십 상태입니다.</p>
+    <% } %>
 
     <% if (errorMessage != null) { %>
         <p class="message-error"><%= escapeHtml(errorMessage) %></p>
@@ -81,8 +84,8 @@
                     <% } %>
                     <% if (isAdmin) { %>
                         <a href="<%= request.getContextPath() %>/penalty/admin/add?unitId=<%= unit.getUnitID() %>&amp;membershipId=<%= membership.getMembershipId() %>">벌점 부여</a>
-                        <a href="<%= request.getContextPath() %>/penalty/admin/restrict?unitId=<%= unit.getUnitID() %>&amp;membershipId=<%= membership.getMembershipId() %>">이용 제한</a>
-                        <a href="<%= request.getContextPath() %>/penalty/admin/unban?unitId=<%= unit.getUnitID() %>&amp;membershipId=<%= membership.getMembershipId() %>">제한 해제</a>
+                        <a class="button red" href="<%= request.getContextPath() %>/penalty/admin/restrict?unitId=<%= unit.getUnitID() %>&amp;membershipId=<%= membership.getMembershipId() %>">이용 제한 설정</a>
+                        <a class="button blue" href="<%= request.getContextPath() %>/penalty/admin/unban?unitId=<%= unit.getUnitID() %>&amp;membershipId=<%= membership.getMembershipId() %>">이용 제한 해제</a>
                     <% } %>
                     </td>
                 </tr>

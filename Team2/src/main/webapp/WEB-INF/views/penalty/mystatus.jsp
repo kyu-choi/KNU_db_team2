@@ -20,6 +20,8 @@
 </head>
 <body>
 	<div class="parent">
+		<p><a class="button blue" href="${pageContext.request.contextPath}/unit/detail?unitId=${requestScope.unitId}">유닛으로 돌아가기</a></p>
+
 		<div class="text-set-1">
 			<span class="title"> 유닛 (${unitId}) 예약 상태 조회 서비스 </span> <span
 				class="description"> 이 유닛의 자원 예약 목록으로 이동하려면 <span

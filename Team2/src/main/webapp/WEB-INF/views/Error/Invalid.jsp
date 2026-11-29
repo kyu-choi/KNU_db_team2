@@ -19,7 +19,17 @@
                     오류
                 </span>
                 <span class="description">
-                   잘못된 접근입니다. 관리자에게 문의하십시오.
+                   잘못된 접근입니다. 관리자에게 문의하십시오.<br>
+                   	<%
+						String emsg = (String) request.getAttribute("errorMessage");
+						if (emsg != null && !emsg.isEmpty()) {
+						%>
+								<p>${errorMessage}</p>
+				
+				
+						<%
+						}
+						%>
                 </span>
             </div>
             

@@ -35,7 +35,7 @@ Thumbs.db
 *.ttf
 *.otf
 *.woff
-*.wof2
+*.woff2
 *.eot
 *.fon
 *.fnt
@@ -47,3 +47,21 @@ Thumbs.db
 *.pptx
 *.zip
 *.pdf
+
+# Local demo tools and recording artifacts
+/demo/
+/git_history.txt
+
+# Runtime user uploads
+uploads/
+
+# Database backups (keep schema and sample SQL sources)
+*.dmp
+*.dump
+*.bak
+*.bkp
+
+# Submission documents
+*.hwp
+*.hwpx
+*.docx
